@@ -7,7 +7,8 @@ Crates shared by egui applications and tools, on egui 0.37 and with no Bevy depe
 | `egui_mev_core` | Pure logic with no egui: undo history, atomic files, weighted LRU, list selection, splines, byte formatting |
 | `egui_mev_theme` | Windows and macOS system themes, palette, metrics, light/dark, fonts, icon glyphs |
 | `egui_mev_widgets` | Buttons drawn per OS look, cards, form rows, dialogs, toasts, text fitting, `SearchPicker` |
-| `egui_mev_data` | `FormState` and `TableView`, driven by serde specs |
+| `egui_mev_data_core` | Forms and tables as serde specs with no egui: validation, conditions, sorting, filtering, row statuses |
+| `egui_mev_data` | `FormState` and `TableView`: `egui_mev_data_core`'s forms and tables drawn with egui |
 | `egui_mev_graphics` | Curve editor, color editor, rulers |
 | `egui_mev_commands` | Shortcuts, keymaps, command queue, menus, command palette, native macOS menu |
 | `egui_mev_tasks` | Worker-to-UI plumbing: repaint waker, event inbox, mailbox, keyed worker, poller |
@@ -19,7 +20,7 @@ Crates shared by egui applications and tools, on egui 0.37 and with no Bevy depe
 
 Read [docs/crate-rules.md](docs/crate-rules.md) before adding a crate or a dependency and [docs/consuming.md](docs/consuming.md) for how a project uses these crates.
 
-Projects on egui 0.36, including everything on `bevy_egui`, can only use `egui_mev_core` until they move to 0.37.
+Projects on egui 0.36, including everything on `bevy_egui`, can only use `egui_mev_core` and `egui_mev_data_core` until they move to 0.37.
 
 ## Commands
 

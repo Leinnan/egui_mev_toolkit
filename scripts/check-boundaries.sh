@@ -37,7 +37,7 @@ any_bevy='bevy|bevy_[a-z_]+'
 reflect_only='bevy_reflect|bevy_reflect_derive|bevy_macro_utils|bevy_platform|bevy_ptr|bevy_utils'
 
 # `*_core` crates have no egui at all, in tests either.
-for package in egui_mev_core; do
+for package in egui_mev_core egui_mev_data_core; do
     list="$(cargo tree --package "$package" --edges normal,dev --prefix none --format '{p}' | awk '{print $1}' | sort -u)"
     forbid "$package" 'egui|ecolor|emath|epaint|eframe' "$list"
     if grep -rnE '^\s*(pub\s+)?use\s+egui(::|;)' "crates/$package/src" >&2; then
@@ -55,7 +55,7 @@ for manifest in crates/*/Cargo.toml; do
 done
 
 # No renderer, whichever features are on and on every target.
-for package in egui_mev_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_inspect; do
+for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_inspect; do
     forbid "$package (all features)" "$renderer" "$(tree "$package" --all-features --target all)"
 done
 
@@ -91,7 +91,7 @@ forbid "egui_mev_commands (default features, macOS)" 'muda|arboard' \
     "$(tree egui_mev_commands --target aarch64-apple-darwin)"
 
 # No Bevy anywhere, except `bevy_reflect` in the inspector.
-for package in egui_mev_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_app egui_mev_host egui_mev_test egui_mev_icons_subset; do
+for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_app egui_mev_host egui_mev_test egui_mev_icons_subset; do
     forbid "$package (all features)" "$any_bevy" "$(tree "$package" --all-features)"
 done
 inspect="$(tree egui_mev_inspect --all-features)"

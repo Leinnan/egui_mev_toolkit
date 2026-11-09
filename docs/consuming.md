@@ -71,6 +71,10 @@ The host doesn't enable `egui/default_fonts`. An app that may run where no syste
 
 `egui-mev-icons-subset --scan src --out assets/fonts/lucide-subset.ttf` cuts a Lucide subset, and `--check` fails when the committed one is stale. Subsets depend on the `lucide-icons` version, so a project moving to this toolkit's version regenerates its subset once.
 
+## Forms and tables without egui
+
+`egui_mev_data_core` holds the form and table specs and their logic: validation, `visible_if` and `enabled_if`, submit labels, sorting, the size filter, row statuses and cell text. A shared core that draws nothing depends on it alone; `egui_mev_data` re-exports the same types and draws them, and `TableView::table` gives the `Table` it draws.
+
 ## Trying toolkit changes in a project
 
 From the project's checkout:

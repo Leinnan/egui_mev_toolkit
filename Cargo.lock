@@ -914,10 +914,19 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "egui_kittest",
- "egui_mev_core",
+ "egui_mev_data_core",
  "egui_mev_test",
  "egui_mev_theme",
  "egui_mev_widgets",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "egui_mev_data_core"
+version = "0.1.0"
+dependencies = [
+ "egui_mev_core",
  "serde",
  "serde_json",
  "web-time",

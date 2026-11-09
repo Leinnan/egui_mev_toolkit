@@ -20,7 +20,7 @@ These have one source project today, and were included on purpose on 2026-11-04:
 
 - `egui_mev_core`: `selection`, `spline`
 - `egui_mev_widgets`: `text_fit`, breadcrumb `fit`, `SearchPicker`
-- `egui_mev_data`: `FormState`, `TableView`
+- `egui_mev_data`: `FormState`, `TableView`, with their specs and logic in `egui_mev_data_core` (2026-11-09) for an app whose shared core has no egui
 - `egui_mev_graphics`: curve editor, color editor, rulers
 - `egui_mev_host`: raw winit window
 
