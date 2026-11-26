@@ -14,9 +14,9 @@ doctest = false
 [features]
 default = []
 # `Settings<T>` stored as TOML.
-toml = ["dep:serde", "dep:toml"]
+toml = ["mev_desktop/toml"]
 # `Settings<T>` stored as JSON.
-json = ["dep:serde", "dep:serde_json"]
+json = ["mev_desktop/json"]
 # `native`: window icon and native-option presets. eframe comes with no
 # renderer, so the app still picks glow or wgpu by enabling it on its own eframe.
 # eframe itself doesn't build without one, so neither does this feature alone.
@@ -33,14 +33,11 @@ dialogs = ["dep:rfd", "dep:raw-window-handle"]
 
 [dependencies]
 egui.workspace = true
-egui_mev_core = { path = "../egui_mev_core" }
+mev_desktop = { path = "../mev_desktop" }
 egui_mev_theme = { path = "../egui_mev_theme" }
 log = "0.4"
 web-time.workspace = true
 
-serde = { workspace = true, optional = true }
-serde_json = { workspace = true, optional = true }
-toml = { version = "1", optional = true }
 
 eframe = { workspace = true, optional = true }
 raw-window-handle = { version = "0.6", optional = true }
@@ -50,7 +47,6 @@ raw-window-handle = { version = "0.6", optional = true }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl"], optional = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-directories = "6"
 rfd = { version = "0.17", optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]

@@ -13,6 +13,19 @@ Always use this exact URL. Cargo treats a different spelling as a different sour
 
 Use one rev for every toolkit crate. Two revs compile two copies, and their `Palette` types won't match.
 
+## Iced, Crux, and native shells
+
+Use the same Git URL and rev for the new packages as for any existing toolkit dependency.
+
+| Capability | Dependency |
+|---|---|
+| Background work and FIFO UI notifications | `mev_tasks_core`. Attach your dispatcher callback and drain events on the UI thread. Acknowledge an invalidation before reading the view. |
+| App paths and a bounded log buffer | `mev_desktop`. Enable `toml` or `json` for typed settings, or `dialogs` for picker requests and scripted responses. The shell chooses how to show a picker. |
+| Shared shortcuts and command availability | `mev_commands_core`. Supply the current platform when matching, and keep your app's saved shortcut format at its boundary. |
+| Iced keyboard and command palette | `mev_iced` with `commands`. Use `commands::matches`, `palette_rows`, and `choose` from your Iced update and view. |
+| Iced appearance | `mev_iced` with `theme`. Pass a semantic palette and current light/dark mode to `theme::theme`. For native consumers, use `mev_theme_core` directly. |
+| Typed Crux effects | `mev_crux`. Send render effects to `ShellInbox::render` and queue other effects with `push`. In the UI callback, `drain` returns effects in order and `take_view` reads a fresh view if one was requested. |
+
 ## Installing the theme
 
 Call this once, from the eframe app creator, for every egui context. To look like the OS it runs on, following its light or dark setting:

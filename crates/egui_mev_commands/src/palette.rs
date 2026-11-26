@@ -10,53 +10,13 @@ use egui_mev_theme::{Metrics, Palette};
 
 use crate::menu::{Availability, Menu, MenuEntry};
 use egui_mev_widgets::search_field;
-use fuzzy_matcher::{FuzzyMatcher as _, skim::SkimMatcherV2};
+pub use mev_commands_core::PaletteItem;
+use mev_commands_core::rank_labels;
 
 /// Narrowest and widest the palette gets (px).
 const WIDTH: (f32, f32) = (300.0, 460.0);
 /// Room for everything around the list (px).
 const CHROME_HEIGHT: f32 = 180.0;
-
-/// One action on offer.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct PaletteItem<A> {
-    /// What is handed back when this is chosen.
-    pub action: A,
-    /// Its name, which the search reads.
-    pub name: Cow<'static, str>,
-    /// Keyboard shortcut shown next to the name.
-    pub shortcut: Option<String>,
-    /// Whether it would do something now. A disabled item is listed greyed
-    /// out, so a search still finds it, and can't be chosen.
-    pub enabled: bool,
-}
-
-impl<A> PaletteItem<A> {
-    /// `action`, called `name`.
-    #[must_use]
-    pub fn new(name: impl Into<Cow<'static, str>>, action: A) -> Self {
-        Self {
-            action,
-            name: name.into(),
-            shortcut: None,
-            enabled: true,
-        }
-    }
-
-    /// With a keyboard shortcut to show, such as from `Keymap::shortcut_text`.
-    #[must_use]
-    pub fn shortcut(mut self, shortcut: Option<String>) -> Self {
-        self.shortcut = shortcut;
-        self
-    }
-
-    /// Enabled or not, such as from [`Availability::enabled`].
-    #[must_use]
-    pub const fn enabled(mut self, enabled: bool) -> Self {
-        self.enabled = enabled;
-        self
-    }
-}
 
 /// Every command item in `menus`, submenus included, as palette items: the
 /// label `availability` gives it now, its shortcut as this platform writes
@@ -185,23 +145,7 @@ impl<A> CommandPalette<A> {
     /// The indices of the items matching `query`, the best match first. Equally
     /// good matches keep their order, and an empty query matches everything.
     fn ranked(&self, query: &str) -> Vec<usize> {
-        let query = query.trim();
-        if query.is_empty() {
-            return (0..self.items.len()).collect();
-        }
-        let matcher = SkimMatcherV2::default().ignore_case();
-        let mut matches: Vec<(i64, usize)> = self
-            .items
-            .iter()
-            .enumerate()
-            .filter_map(|(index, item)| {
-                matcher
-                    .fuzzy_match(&item.name, query)
-                    .map(|score| (score, index))
-            })
-            .collect();
-        matches.sort_by_key(|&(score, _)| std::cmp::Reverse(score));
-        matches.into_iter().map(|(_, index)| index).collect()
+        rank_labels(self.items.iter().map(|item| item.name.as_ref()), query)
     }
 }
 

@@ -84,7 +84,57 @@ pub struct Palette {
     pub critical_bg: Color32,
 }
 
+const fn token_color(color: mev_theme_core::Srgba) -> Color32 {
+    let [r, g, b, a] = color.0;
+    Color32::from_rgba_unmultiplied_const(r, g, b, a)
+}
+
 impl Palette {
+    /// Convert shared straight-alpha tokens to egui's representation.
+    #[must_use]
+    pub const fn from_tokens(tokens: mev_theme_core::Palette) -> Self {
+        Self {
+            text: token_color(tokens.text),
+            text_weak: token_color(tokens.text_weak),
+            text_label: token_color(tokens.text_label),
+            hint_text: token_color(tokens.hint_text),
+            body_bg: token_color(tokens.body_bg),
+            panel_bg: token_color(tokens.panel_bg),
+            sidebar_bg: token_color(tokens.sidebar_bg),
+            toolbar_bg: token_color(tokens.toolbar_bg),
+            pane_tab_active: token_color(tokens.pane_tab_active),
+            window_bg: token_color(tokens.window_bg),
+            card_bg: token_color(tokens.card_bg),
+            card_bg_hover: token_color(tokens.card_bg_hover),
+            card_bg_selected: token_color(tokens.card_bg_selected),
+            card_stroke: token_color(tokens.card_stroke),
+            section_bg: token_color(tokens.section_bg),
+            extreme_bg: token_color(tokens.extreme_bg),
+            control_track: token_color(tokens.control_track),
+            border: token_color(tokens.border),
+            border_subtle: token_color(tokens.border_subtle),
+            accent: token_color(tokens.accent),
+            accent_hover: token_color(tokens.accent_hover),
+            accent_dim: token_color(tokens.accent_dim),
+            accent_secondary: token_color(tokens.accent_secondary),
+            on_accent: token_color(tokens.on_accent),
+            selection_bg: token_color(tokens.selection_bg),
+            subtle_hover: token_color(tokens.subtle_hover),
+            subtle_selected: token_color(tokens.subtle_selected),
+            success: token_color(tokens.success),
+            caution: token_color(tokens.caution),
+            critical: token_color(tokens.critical),
+            neutral: token_color(tokens.neutral),
+            section_label: token_color(tokens.section_label),
+            ghost: token_color(tokens.ghost),
+            smoke: token_color(tokens.smoke),
+            info_bg: token_color(tokens.info_bg),
+            success_bg: token_color(tokens.success_bg),
+            caution_bg: token_color(tokens.caution_bg),
+            critical_bg: token_color(tokens.critical_bg),
+        }
+    }
+
     /// The installed palette for the mode `ui` draws in.
     #[must_use]
     pub fn of(ui: &Ui) -> Self {
@@ -95,5 +145,17 @@ impl Palette {
     #[must_use]
     pub fn of_ctx(ctx: &Context) -> Self {
         Theme::of(ctx).palette(ctx.theme() == egui::Theme::Dark)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn translucent_fluent_values_are_multiplied_exactly_once() {
+        let [r, g, b, a] = [0x3A, 0x3A, 0x3A, 0x4D];
+        assert_eq!(
+            super::token_color(mev_theme_core::Srgba([r, g, b, a])),
+            egui::Color32::from_rgba_unmultiplied(r, g, b, a)
+        );
     }
 }

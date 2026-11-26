@@ -24,10 +24,10 @@ fi
 
 crates="$(
     find "$project" -name Cargo.toml -not -path '*/target/*' -not -path '*/vendor/*' -not -path '*/.claude/*' -print0 |
-        xargs -0 grep -hoE 'egui_mev_[a-z0-9_]+' | grep -vx egui_mev_toolkit | sort -u || true
+        xargs -0 grep -hoE '(egui_mev|mev)_[a-z0-9_]+' | grep -vx egui_mev_toolkit | sort -u || true
 )"
 if [[ -z "$crates" ]]; then
-    printf 'no egui_mev_* crate in the manifests under %s\n' "$project" >&2
+    printf 'no toolkit crate in the manifests under %s\n' "$project" >&2
     exit 1
 fi
 
@@ -39,7 +39,7 @@ while :; do
             printf 'unknown toolkit crate %s\n' "$crate" >&2
             exit 1
         fi
-        found="$(grep -hoE '^egui_mev_[a-z0-9_]+' "$toolkit/crates/$crate/Cargo.toml" || true)"
+        found="$(grep -hoE '(egui_mev|mev)_[a-z0-9_]+' "$toolkit/crates/$crate/Cargo.toml" || true)"
         next="$(printf '%s\n%s\n' "$next" "$found" | grep -v '^$' | sort -u)"
     done <<<"$crates"
     if [[ "$next" == "$crates" ]]; then break; fi

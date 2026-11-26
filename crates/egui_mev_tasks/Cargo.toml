@@ -13,7 +13,7 @@ doctest = false
 
 [dependencies]
 egui.workspace = true
-web-time.workspace = true
+mev_tasks_core = { path = "../mev_tasks_core" }
 
 [lints]
 workspace = true

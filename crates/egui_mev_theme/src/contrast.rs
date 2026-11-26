@@ -5,15 +5,7 @@ use egui::Color32;
 /// WCAG relative luminance of an sRGB colour.
 #[must_use]
 pub fn luminance(color: Color32) -> f32 {
-    let channel = |value: u8| {
-        let value = f32::from(value) / 255.0;
-        if value <= 0.04045 {
-            value / 12.92
-        } else {
-            ((value + 0.055) / 1.055).powf(2.4)
-        }
-    };
-    0.2126 * channel(color.r()) + 0.7152 * channel(color.g()) + 0.0722 * channel(color.b())
+    mev_theme_core::Srgba(color.to_array()).luminance()
 }
 
 /// WCAG contrast ratio of two colours: 1 (none) to 21 (black on white).

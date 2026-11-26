@@ -1,177 +1,53 @@
-//! Background polling for state with no change notification. A short poll
-//! notices changes without per-OS notification plumbing.
+//! egui adapter for periodic background polling.
 
-use std::{
-    sync::{
-        Mutex, PoisonError,
-        mpsc::{self, Receiver, RecvTimeoutError, Sender},
-    },
-    thread,
-    time::Duration,
-};
+use std::time::Duration;
 
 use egui::Context;
-use web_time::Instant;
 
-use crate::mailbox;
+/// Polls for changes and schedules egui repaints.
+pub struct Poller<T>(mev_tasks_core::Poller<T>);
 
-/// Re-runs a closure on an interval and reports when its result changes, waking
-/// egui each time. Dropping this stops the polling.
-///
-/// Native builds poll on their own thread, which ends as soon as the `Poller`
-/// is dropped, or when the closure returns if it's mid-poll. If the OS refuses
-/// the thread nothing is ever reported.
-///
-/// The web build has no threads, so [`latest`](Self::latest) runs the closure
-/// inline once the interval has passed, and egui is asked to repaint in time to
-/// call it. Keep the closure cheap there, as it holds up the frame.
-pub struct Poller<T> {
-    source: Source<T>,
-}
-
-enum Source<T> {
-    Thread {
-        values: mailbox::Receiver<T>,
-        wake: Sender<()>,
-    },
-    Inline(Mutex<Inline<T>>),
-}
-
-impl<T> Poller<T>
-where
-    T: PartialEq + Clone + Send + 'static,
-{
-    /// Start polling. `initial` is the value the app already shows, so only
-    /// real changes are reported. The first poll is one `interval` from now.
+impl<T: PartialEq + Clone + Send + 'static> Poller<T> {
+    /// Begin polling for changes from the value currently displayed.
     pub fn start(
         ctx: &Context,
         interval: Duration,
         initial: T,
         poll: impl FnMut() -> T + Send + 'static,
     ) -> Self {
-        if cfg!(target_arch = "wasm32") {
-            Self::start_inline(ctx, interval, initial, poll)
-        } else {
-            Self::start_thread(ctx, interval, initial, poll)
-        }
-    }
-
-    fn start_thread(
-        ctx: &Context,
-        interval: Duration,
-        initial: T,
-        poll: impl FnMut() -> T + Send + 'static,
-    ) -> Self {
-        let (value_tx, values) = mailbox::channel(1, |_| 0);
-        let (wake, wake_rx) = mpsc::channel();
         let ctx = ctx.clone();
-        // Dropping the result: without a thread `latest` just stays `None`.
-        let _ = thread::Builder::new()
-            .name("poller".into())
-            .spawn(move || run(initial, poll, interval, &wake_rx, &value_tx, &ctx));
-        Self {
-            source: Source::Thread { values, wake },
-        }
+        Self(mev_tasks_core::Poller::start(
+            move |delay| ctx.request_repaint_after(delay),
+            interval,
+            initial,
+            poll,
+        ))
     }
 
+    #[cfg(test)]
     fn start_inline(
         ctx: &Context,
         interval: Duration,
         initial: T,
         poll: impl FnMut() -> T + Send + 'static,
     ) -> Self {
-        ctx.request_repaint_after(interval);
-        Self {
-            source: Source::Inline(Mutex::new(Inline {
-                poll: Box::new(poll),
-                last: initial,
-                interval,
-                last_poll: Instant::now(),
-                refresh: false,
-                ctx: ctx.clone(),
-            })),
-        }
+        let ctx = ctx.clone();
+        Self(mev_tasks_core::Poller::start_inline(
+            move |delay| ctx.request_repaint_after(delay),
+            interval,
+            initial,
+            poll,
+        ))
     }
 
-    /// Check now instead of at the next tick, after something that probably
-    /// changed the value.
+    /// Check as soon as possible.
     pub fn refresh_now(&self) {
-        match &self.source {
-            Source::Thread { wake, .. } => {
-                _ = wake.send(());
-            }
-            Source::Inline(inline) => {
-                let mut inline = inline.lock().unwrap_or_else(PoisonError::into_inner);
-                inline.refresh = true;
-                inline.ctx.request_repaint();
-            }
-        }
+        self.0.refresh_now();
     }
 
-    /// The newest value since the last call, if it changed.
+    /// Take the latest changed value.
     pub fn latest(&self) -> Option<T> {
-        match &self.source {
-            Source::Thread { values, .. } => values.try_recv().ok(),
-            Source::Inline(inline) => inline
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .latest(),
-        }
-    }
-}
-
-fn run<T: PartialEq + Clone>(
-    mut last: T,
-    mut poll: impl FnMut() -> T,
-    interval: Duration,
-    wake: &Receiver<()>,
-    values: &mailbox::Sender<T>,
-    ctx: &Context,
-) {
-    loop {
-        match wake.recv_timeout(interval) {
-            Ok(()) | Err(RecvTimeoutError::Timeout) => {}
-            Err(RecvTimeoutError::Disconnected) => return,
-        }
-        let value = poll();
-        if value == last {
-            continue;
-        }
-        last.clone_from(&value);
-        if values.send(value).is_err() {
-            return;
-        }
-        ctx.request_repaint();
-    }
-}
-
-struct Inline<T> {
-    poll: Box<dyn FnMut() -> T + Send>,
-    last: T,
-    interval: Duration,
-    last_poll: Instant,
-    refresh: bool,
-    ctx: Context,
-}
-
-impl<T: PartialEq + Clone> Inline<T> {
-    fn latest(&mut self) -> Option<T> {
-        // Every call asks for the next repaint, because a frame caused by
-        // anything else replaces the one asked for earlier.
-        let elapsed = self.last_poll.elapsed();
-        if !self.refresh && elapsed < self.interval {
-            self.ctx.request_repaint_after(self.interval - elapsed);
-            return None;
-        }
-        self.refresh = false;
-        let value = (self.poll)();
-        self.last_poll = Instant::now();
-        self.ctx.request_repaint_after(self.interval);
-        if value == self.last {
-            return None;
-        }
-        self.last.clone_from(&value);
-        Some(value)
+        self.0.latest()
     }
 }
 

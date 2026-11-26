@@ -190,27 +190,7 @@ impl TextEditAction {
     }
 }
 
-/// What the menus can offer right now. Both menu bars ask this, so commands that
-/// wouldn't do anything are greyed out in either. `()` makes everything available.
-pub trait Availability<C> {
-    /// Whether `command` would do something now.
-    fn enabled(&self, _command: &C) -> bool {
-        true
-    }
-
-    /// The label `command`'s items show now instead of their own, such as "Undo
-    /// Rename".
-    fn label(&self, _command: &C) -> Option<Cow<'_, str>> {
-        None
-    }
-
-    /// Whether `command`'s [checkable](MenuItem::checkable) items are checked.
-    fn checked(&self, _command: &C) -> bool {
-        false
-    }
-}
-
-impl<C> Availability<C> for () {}
+pub use mev_commands_core::Availability;
 
 /// What fills the egui menu bar's [`MenuEntry::Section`] slots.
 #[derive(Clone, Debug, PartialEq, Eq)]

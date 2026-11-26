@@ -1,8 +1,7 @@
 //! Bounded latest-value delivery for replaceable snapshots.
 //!
-//! Sending never blocks and never wakes egui: this has no [`egui::Context`], so
-//! pair it with a [`RepaintWaker`](crate::RepaintWaker) when the UI should
-//! react straight away.
+//! Sending does not wait for the receiver. Pair it with a [`Waker`](crate::Waker)
+//! when the UI should react straight away.
 
 use std::{
     collections::BTreeMap,

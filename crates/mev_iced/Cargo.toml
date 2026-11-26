@@ -1,0 +1,22 @@
+[package]
+name = "mev_iced"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+exclude.workspace = true
+description = "Optional adapters for Iced applications"
+
+[features]
+default = []
+commands = ["dep:iced_core", "dep:mev_commands_core"]
+theme = ["dep:iced_core", "dep:mev_theme_core"]
+
+[dependencies]
+iced_core = { version = "0.14", default-features = false, optional = true }
+mev_commands_core = { path = "../mev_commands_core", optional = true }
+mev_theme_core = { path = "../mev_theme_core", optional = true }
+
+[lints]
+workspace = true

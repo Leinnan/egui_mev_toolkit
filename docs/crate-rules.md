@@ -7,11 +7,11 @@
    - The workspace has `egui` and `eframe` with no default features. Each crate lists the minimum it needs.
    - No crate requires a renderer, except `egui_mev_host`, which is a window. Only `egui_mev_app`'s `eframe` feature pulls in `eframe`, and its `wgpu` feature picks that backend. The app chooses otherwise.
    - OS calls in `egui_mev_theme` stay behind `native`, so a look can be rendered anywhere without them.
-   - Optional integrations stay behind features, off by default.
+   - Optional integrations stay behind features, off by default. Iced uses renderer-free dependencies and the Crux dependency belongs to its dedicated adapter.
 3. **No umbrella crate.** Projects depend on crates directly.
 4. **Configuration comes from the app.** Palette, fonts, IDs, app names and env var names are passed in.
 5. **No globals.** Per-app state lives in `Context` data, so parallel test harnesses stay isolated and one process can hold two looks. Caches are the exception: `text_fit` keeps its galley pool per thread.
-6. **Naming.** `*_core` means no egui at all. Names carry no app branding.
+6. **Naming.** `*_core` has no UI framework or Crux dependency. New framework-independent packages and other adapters use `mev_*`. Existing package names remain available.
 7. **Not here:** app screens, document models, file-format loaders, and anything that needs an app type to make sense.
 
 ## Admitted by decision
@@ -23,6 +23,9 @@ These have one source project today, and were included on purpose on 2026-11-04:
 - `egui_mev_data`: `FormState`, `TableView`, with their specs and logic in `egui_mev_data_core` (2026-11-09) for an app whose shared core has no egui
 - `egui_mev_graphics`: curve editor, color editor, rulers
 - `egui_mev_host`: raw winit window
+
+- `mev_tasks_core`, `mev_commands_core`, `mev_desktop` and `mev_theme_core` extract shared behavior from the egui packages, Gitrs and DirFleet.
+- `mev_iced` and `mev_crux` are explicit adapters for the Gitrs and DirFleet pilots.
 
 ## Parked
 

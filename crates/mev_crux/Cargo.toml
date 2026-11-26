@@ -1,0 +1,16 @@
+[package]
+name = "mev_crux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+exclude.workspace = true
+description = "Typed render and shell effect delivery for Crux"
+
+[dependencies]
+crux_core = { version = "=0.20.0", default-features = false }
+mev_tasks_core = { path = "../mev_tasks_core" }
+
+[lints]
+workspace = true

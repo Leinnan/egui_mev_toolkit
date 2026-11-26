@@ -1,6 +1,6 @@
 # egui_mev_toolkit
 
-Crates shared by egui applications and tools, on egui 0.37 and with no Bevy dependency.
+Shared foundations for Rust desktop apps, with adapters for egui 0.37, Iced 0.14, and Crux 0.20.
 
 | Crate | What it holds |
 |---|---|
@@ -17,10 +17,16 @@ Crates shared by egui applications and tools, on egui 0.37 and with no Bevy depe
 | `egui_mev_test` | `egui_kittest` helpers, used as a dev-dependency |
 | `egui_mev_icons_subset` | A tool that cuts a Lucide font subset from the icons an app uses |
 | `egui_mev_inspect` | Reflect-driven editor over `bevy_reflect`, without the `bevy` crate |
+| `mev_tasks_core` | Callback-driven workers, polling, mailboxes, FIFO events, and render invalidation |
+| `mev_desktop` | App paths, log buffers, and opt-in settings and picker requests |
+| `mev_commands_core` | Platform-aware shortcuts, availability, and command ranking |
+| `mev_theme_core` | Semantic sRGBA colors, Graphite presets, spacing, and appearance |
+| `mev_iced` | Opt-in shortcut, palette, and theme adapters for Iced |
+| `mev_crux` | Typed shell effect delivery and coalesced renders for Crux |
 
 Read [docs/crate-rules.md](docs/crate-rules.md) before adding a crate or a dependency and [docs/consuming.md](docs/consuming.md) for how a project uses these crates.
 
-Projects on egui 0.36, including everything on `bevy_egui`, can only use `egui_mev_core` and `egui_mev_data_core` until they move to 0.37.
+Projects on egui 0.36, including everything on `bevy_egui`, can use the shared foundations and adapters that have no egui dependency.
 
 ## Commands
 

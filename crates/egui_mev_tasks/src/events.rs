@@ -1,70 +1,29 @@
-//! Events from outside egui's frame (platform callbacks, other threads) to the
-//! app. Senders queue an event and wake egui; the app drains its inbox each
-//! frame.
+//! egui adapter for FIFO event delivery.
 
-use std::sync::{Arc, OnceLock, mpsc};
+pub use mev_tasks_core::EventSender;
 
-/// The sending half, cloned into callbacks and threads.
+/// An event inbox that can bind an egui repaint callback.
 #[derive(Debug)]
-pub struct EventSender<E> {
-    tx: mpsc::Sender<E>,
-    ctx: Arc<OnceLock<egui::Context>>,
-}
-
-impl<E> Clone for EventSender<E> {
-    fn clone(&self) -> Self {
-        Self {
-            tx: self.tx.clone(),
-            ctx: Arc::clone(&self.ctx),
-        }
-    }
-}
-
-impl<E> EventSender<E> {
-    /// Queue `event` and wake the UI.
-    pub fn send(&self, event: E) {
-        // The inbox lives as long as the app; a failed send means it is
-        // shutting down, when the event no longer matters.
-        if self.tx.send(event).is_ok()
-            && let Some(ctx) = self.ctx.get()
-        {
-            ctx.request_repaint();
-        }
-    }
-}
-
-/// The receiving half, owned by the app.
-#[derive(Debug)]
-pub struct EventInbox<E> {
-    rx: mpsc::Receiver<E>,
-    ctx: Arc<OnceLock<egui::Context>>,
-}
+pub struct EventInbox<E>(mev_tasks_core::EventInbox<E>);
 
 impl<E> EventInbox<E> {
-    /// Let senders wake `ctx` from now on. Only the first call has an effect.
-    /// Events sent earlier stay queued for the next [`drain`](Self::drain).
+    /// Bind the first context for subsequent sends.
     pub fn attach(&self, ctx: &egui::Context) {
-        let _ = self.ctx.set(ctx.clone());
+        let ctx = ctx.clone();
+        self.0.attach(move || ctx.request_repaint());
     }
 
-    /// Every event sent since the last call, oldest first.
+    /// Drain queued events in FIFO order.
     pub fn drain(&self) -> Vec<E> {
-        self.rx.try_iter().collect()
+        self.0.drain()
     }
 }
 
-/// A connected sender and inbox.
+/// A connected sender and egui inbox.
 #[must_use]
 pub fn channel<E>() -> (EventSender<E>, EventInbox<E>) {
-    let (tx, rx) = mpsc::channel();
-    let ctx = Arc::new(OnceLock::new());
-    (
-        EventSender {
-            tx,
-            ctx: Arc::clone(&ctx),
-        },
-        EventInbox { rx, ctx },
-    )
+    let (sender, inbox) = mev_tasks_core::channel();
+    (sender, EventInbox(inbox))
 }
 
 #[cfg(test)]

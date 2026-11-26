@@ -4,6 +4,7 @@ use std::{
     fs::{self, File},
     io::{self, Write},
     path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
 };
 
 /// Replace `path` with `contents` via a sibling temporary file and a rename, so
@@ -14,8 +15,8 @@ use std::{
 /// link: the file it points at is the one replaced.
 pub fn write_atomic(path: &Path, contents: &[u8]) -> io::Result<()> {
     let target = fs::canonicalize(path).unwrap_or_else(|_| path.to_owned());
-    let tmp = temp_path(&target);
-    let result = write_and_rename(&target, &tmp, contents);
+    let (tmp, file) = create_temp(&target)?;
+    let result = write_and_rename(&target, &tmp, file, contents);
     if result.is_err() {
         // Best effort: the temporary file is ours and incomplete.
         let _ = fs::remove_file(&tmp);
@@ -23,8 +24,7 @@ pub fn write_atomic(path: &Path, contents: &[u8]) -> io::Result<()> {
     result
 }
 
-fn write_and_rename(target: &Path, tmp: &Path, contents: &[u8]) -> io::Result<()> {
-    let mut file = File::create(tmp)?;
+fn write_and_rename(target: &Path, tmp: &Path, mut file: File, contents: &[u8]) -> io::Result<()> {
     if let Ok(metadata) = fs::metadata(target) {
         file.set_permissions(metadata.permissions())?;
     }
@@ -42,12 +42,25 @@ fn write_and_rename(target: &Path, tmp: &Path, contents: &[u8]) -> io::Result<()
     Ok(())
 }
 
-/// A hidden sibling of `path`, ending in `.tmp` so directory listings can skip it.
-fn temp_path(path: &Path) -> PathBuf {
+// Exclusive creation protects stale files and other writers, including when
+// processes have reused the same PID.
+fn create_temp(path: &Path) -> io::Result<(PathBuf, File)> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
     let name = path
         .file_name()
-        .map_or_else(|| "config".into(), |name| name.to_string_lossy());
-    path.with_file_name(format!(".{name}.{}.tmp", std::process::id()))
+        .unwrap_or_else(|| std::ffi::OsStr::new("config"));
+    loop {
+        let mut file_name = std::ffi::OsString::from(".");
+        file_name.push(name);
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        file_name.push(format!(".{}.{id}.tmp", std::process::id()));
+        let candidate = path.with_file_name(file_name);
+        match File::create_new(&candidate) {
+            Ok(file) => return Ok((candidate, file)),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
+        }
+    }
 }
 
 /// Move an unreadable `path` to `<path>.corrupt` (or `<path>.corrupt.N` when
@@ -149,18 +162,32 @@ mod tests {
     }
 
     #[test]
-    fn failed_write_leaves_the_original_intact_and_no_temp_file() {
+    fn failed_replace_leaves_the_original_intact_and_no_temp_file() {
         let dir = test_dir();
         let path = dir.join("config.toml");
-        fs::write(&path, "original").expect("should seed");
-        // A directory at the temp name makes creating the temp file fail.
-        let blocker = super::temp_path(&path.canonicalize().expect("should resolve"));
-        fs::create_dir(&blocker).expect("should block");
+        fs::create_dir(&path).expect("directory blocks the rename");
 
         assert!(write_atomic(&path, b"new").is_err());
+        assert!(path.is_dir());
+        assert_eq!(file_names(&dir), ["config.toml"]);
+    }
 
-        assert_eq!(fs::read(&path).expect("should read"), b"original");
-        fs::remove_dir(&blocker).expect("should unblock");
+    #[test]
+    fn concurrent_writers_leave_one_complete_value() {
+        let dir = test_dir();
+        let path = dir.join("config.toml");
+        let contents = [vec![b'a'; 65_536], vec![b'b'; 65_536]];
+        let start = std::sync::Barrier::new(contents.len());
+        std::thread::scope(|scope| {
+            for value in &contents {
+                let (path, start) = (&path, &start);
+                scope.spawn(move || {
+                    start.wait();
+                    write_atomic(path, value).expect("concurrent write");
+                });
+            }
+        });
+        assert!(contents.contains(&fs::read(&path).expect("read final value")));
         assert_eq!(file_names(&dir), ["config.toml"]);
     }
 

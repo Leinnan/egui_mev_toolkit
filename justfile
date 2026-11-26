@@ -32,6 +32,8 @@ check-alone:
         printf '== %s\n' "$crate"
         cargo check --package "$crate" --no-default-features
     done
+    cargo check --package mev_iced --no-default-features --features commands
+    cargo check --package mev_iced --no-default-features --features theme
 
 # Crates meant to run on the web: everything except the native tools.
 check-web:
@@ -43,6 +45,8 @@ check-web:
         printf '== %s\n' "$crate"
         cargo check --target wasm32-unknown-unknown --package "$crate"
     done
+    cargo check --target wasm32-unknown-unknown --package mev_iced --all-features
+    cargo check --target wasm32-unknown-unknown --package mev_desktop --all-features
     # Optional parts that must work there too.
     cargo check --target wasm32-unknown-unknown --package egui_mev_widgets --all-features
     cargo check --target wasm32-unknown-unknown --package egui_mev_app --features toml,json,chrome

@@ -20,15 +20,13 @@
 
 mod events;
 mod keyed_worker;
-pub mod mailbox;
 mod poller;
-mod spawn;
 mod waker;
 
 pub use events::{EventInbox, EventSender, channel};
 pub use keyed_worker::KeyedWorker;
+pub use mev_tasks_core::{mailbox, spawn};
 pub use poller::Poller;
-pub use spawn::spawn;
 pub use waker::RepaintWaker;
 
 #[cfg(test)]

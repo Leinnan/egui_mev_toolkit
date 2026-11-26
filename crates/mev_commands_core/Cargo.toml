@@ -1,0 +1,16 @@
+[package]
+name = "mev_commands_core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+exclude.workspace = true
+description = "Framework-independent keyboard shortcuts and command availability"
+
+
+[dependencies]
+fuzzy-matcher = "0.3"
+
+[lints]
+workspace = true

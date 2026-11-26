@@ -32,14 +32,16 @@ control() {
 }
 
 renderer='eframe|wgpu|glow|winit|egui-wgpu|egui_glow|egui-winit'
+shared='egui_mev_core egui_mev_data_core mev_commands_core mev_tasks_core mev_theme_core mev_desktop'
+ui_framework='egui|ecolor|emath|epaint|eframe|iced|iced_[a-z_]+|crux_core'
 any_bevy='bevy|bevy_[a-z_]+'
 # What `bevy_reflect` brings along, with no ECS, rendering or app.
 reflect_only='bevy_reflect|bevy_reflect_derive|bevy_macro_utils|bevy_platform|bevy_ptr|bevy_utils'
 
-# `*_core` crates have no egui at all, in tests either.
-for package in egui_mev_core egui_mev_data_core; do
-    list="$(cargo tree --package "$package" --edges normal,dev --prefix none --format '{p}' | awk '{print $1}' | sort -u)"
-    forbid "$package" 'egui|ecolor|emath|epaint|eframe' "$list"
+# Shared foundations stay framework-independent, in tests and with every feature.
+for package in $shared; do
+    list="$(cargo tree --package "$package" --edges normal,dev --all-features --target all --prefix none --format '{p}' | awk '{print $1}' | sort -u)"
+    forbid "$package" "$ui_framework|$renderer" "$list"
     if grep -rnE '^\s*(pub\s+)?use\s+egui(::|;)' "crates/$package/src" >&2; then
         printf 'boundary violation: egui import in crates/%s/src\n' "$package" >&2
         failed=1
@@ -58,6 +60,17 @@ done
 for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_inspect; do
     forbid "$package (all features)" "$renderer" "$(tree "$package" --all-features --target all)"
 done
+
+# Adapters bring in only their own toolkit and leave renderer selection to the app.
+forbid "mev_iced (no features)" "$ui_framework|$renderer" "$(tree mev_iced --no-default-features --target all)"
+for feature in commands theme; do
+    list="$(tree mev_iced --no-default-features --features "$feature" --target all)"
+    control "mev_iced/$feature" iced_core "$list"
+    forbid "mev_iced/$feature" "$renderer|egui|ecolor|emath|epaint|iced|iced_widget|iced_renderer|iced_winit|crux_core" "$list"
+done
+list="$(tree mev_crux --target all)"
+control mev_crux crux_core "$list"
+forbid mev_crux "$renderer|egui|ecolor|emath|epaint|iced|iced_[a-z_]+" "$list"
 
 # The app shell links a renderer only when asked for one.
 forbid "egui_mev_app (default features)" "$renderer" "$(tree egui_mev_app --target all)"
@@ -91,7 +104,7 @@ forbid "egui_mev_commands (default features, macOS)" 'muda|arboard' \
     "$(tree egui_mev_commands --target aarch64-apple-darwin)"
 
 # No Bevy anywhere, except `bevy_reflect` in the inspector.
-for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_app egui_mev_host egui_mev_test egui_mev_icons_subset; do
+for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_app egui_mev_host egui_mev_test egui_mev_icons_subset mev_commands_core mev_tasks_core mev_theme_core mev_desktop mev_iced mev_crux; do
     forbid "$package (all features)" "$any_bevy" "$(tree "$package" --all-features)"
 done
 inspect="$(tree egui_mev_inspect --all-features)"

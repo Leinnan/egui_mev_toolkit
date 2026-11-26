@@ -24,6 +24,7 @@ native = ["dep:objc2-app-kit", "dep:raw-window-handle", "dep:windows-sys"]
 serde = ["dep:serde"]
 
 [dependencies]
+mev_theme_core = { path = "../mev_theme_core" }
 egui.workspace = true
 lucide-icons = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }

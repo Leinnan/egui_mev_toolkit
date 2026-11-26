@@ -23,9 +23,9 @@ pub mod gpu;
 pub mod logs;
 #[cfg(all(feature = "eframe", not(target_arch = "wasm32")))]
 pub mod native;
-pub mod paths;
+pub use mev_desktop::paths;
 #[cfg(any(feature = "toml", feature = "json"))]
-pub mod settings;
+pub use mev_desktop::settings;
 pub mod startup;
 
 pub use chrome::{

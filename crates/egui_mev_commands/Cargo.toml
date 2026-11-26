@@ -23,7 +23,7 @@ serde = ["dep:serde"]
 egui.workspace = true
 egui_mev_theme = { path = "../egui_mev_theme" }
 egui_mev_widgets = { path = "../egui_mev_widgets" }
-fuzzy-matcher = "0.3"
+mev_commands_core = { path = "../mev_commands_core" }
 serde = { workspace = true, optional = true }
 
 # macOS only. muda's default feature is GTK for Linux, which nothing here wants,

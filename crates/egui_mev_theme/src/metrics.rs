@@ -52,109 +52,46 @@ pub struct Metrics {
 }
 
 impl Metrics {
+    /// Build egui metrics from shared sizing tokens.
+    #[must_use]
+    pub const fn from_tokens(tokens: mev_theme_core::Metrics) -> Self {
+        Self {
+            control_radius: tokens.control_radius,
+            card_radius: tokens.card_radius,
+            overlay_radius: tokens.overlay_radius,
+            pane_radius: tokens.pane_radius,
+            control_height: tokens.control_height,
+            interact_height: tokens.interact_height,
+            row_height: tokens.row_height,
+            settings_row_height: tokens.settings_row_height,
+            toolbar_icon_size: tokens.toolbar_icon_size,
+            toolbar_margin: tokens.toolbar_margin,
+            text_field_margin: tokens.text_field_margin,
+            nav_row_height: tokens.nav_row_height,
+            nav_row_height_two_line: tokens.nav_row_height_two_line,
+            card_gap: tokens.card_gap,
+            card_padding: tokens.card_padding,
+            label_width: tokens.label_width,
+            pane_gap: tokens.pane_gap,
+            pane_padding: tokens.pane_padding,
+            caption: tokens.caption,
+            body: tokens.body,
+            subtitle: tokens.subtitle,
+            title: tokens.title,
+        }
+    }
+
     /// Compact macOS-style sizing.
-    pub const GRAPHITE: Self = Self {
-        control_radius: 6,
-        card_radius: 8,
-        overlay_radius: 12,
-        pane_radius: 8,
-        control_height: 30.0,
-        interact_height: 22.0,
-        row_height: 26.0,
-        settings_row_height: 44.0,
-        toolbar_icon_size: [28.0, 24.0],
-        toolbar_margin: 8,
-        text_field_margin: 8,
-        nav_row_height: 26.0,
-        nav_row_height_two_line: 40.0,
-        card_gap: 8.0,
-        card_padding: 10,
-        label_width: 116.0,
-        pane_gap: 4.0,
-        pane_padding: 8,
-        caption: 12.0,
-        body: 13.0,
-        subtitle: 15.0,
-        title: 17.0,
-    };
+    pub const GRAPHITE: Self = Self::from_tokens(mev_theme_core::Metrics::GRAPHITE);
 
     /// Roomier desktop sizing, with taller controls and rounder cards.
-    pub const COMFORTABLE: Self = Self {
-        control_radius: 6,
-        card_radius: 10,
-        overlay_radius: 12,
-        pane_radius: 10,
-        control_height: 28.0,
-        interact_height: 28.0,
-        row_height: 28.0,
-        settings_row_height: 44.0,
-        toolbar_icon_size: [28.0, 28.0],
-        toolbar_margin: 8,
-        text_field_margin: 8,
-        nav_row_height: 28.0,
-        nav_row_height_two_line: 44.0,
-        card_gap: 8.0,
-        card_padding: 12,
-        label_width: 120.0,
-        pane_gap: 4.0,
-        pane_padding: 8,
-        caption: 11.0,
-        body: 13.0,
-        subtitle: 15.0,
-        title: 17.0,
-    };
+    pub const COMFORTABLE: Self = Self::from_tokens(mev_theme_core::Metrics::COMFORTABLE);
 
     /// Dense sizing for developer tools.
-    pub const DENSE: Self = Self {
-        control_radius: 4,
-        card_radius: 8,
-        overlay_radius: 8,
-        pane_radius: 8,
-        control_height: 22.0,
-        interact_height: 22.0,
-        row_height: 24.0,
-        settings_row_height: 36.0,
-        toolbar_icon_size: [24.0, 22.0],
-        toolbar_margin: 4,
-        text_field_margin: 6,
-        nav_row_height: 24.0,
-        nav_row_height_two_line: 36.0,
-        card_gap: 6.0,
-        card_padding: 8,
-        label_width: 116.0,
-        pane_gap: 4.0,
-        pane_padding: 8,
-        caption: 11.0,
-        body: 13.0,
-        subtitle: 15.0,
-        title: 17.0,
-    };
+    pub const DENSE: Self = Self::from_tokens(mev_theme_core::Metrics::DENSE);
 
     /// WinUI 3 design tokens.
-    pub const FLUENT: Self = Self {
-        control_radius: 4,
-        card_radius: 4,
-        overlay_radius: 8,
-        pane_radius: 4,
-        control_height: 32.0,
-        interact_height: 32.0,
-        row_height: 36.0,
-        settings_row_height: 48.0,
-        toolbar_icon_size: [36.0, 32.0],
-        toolbar_margin: 6,
-        text_field_margin: 4,
-        nav_row_height: 36.0,
-        nav_row_height_two_line: 48.0,
-        card_gap: 8.0,
-        card_padding: 12,
-        label_width: 140.0,
-        pane_gap: 4.0,
-        pane_padding: 12,
-        caption: 12.0,
-        body: 14.0,
-        subtitle: 20.0,
-        title: 28.0,
-    };
+    pub const FLUENT: Self = Self::from_tokens(mev_theme_core::Metrics::FLUENT);
 
     /// The installed metrics of the context `ui` belongs to.
     #[must_use]

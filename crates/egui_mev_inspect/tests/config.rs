@@ -199,24 +199,23 @@ fn save_creates_missing_parent_directories() {
 }
 
 #[test]
-fn save_goes_through_a_temporary_file_and_a_failure_keeps_the_original() {
+fn a_failed_replace_keeps_the_editor_modified_and_cleans_up_the_temporary_file() {
     let dir = test_dir();
     let path = dir.join("settings");
     let mut app = edited(path.clone());
     app.save_to_file().expect("should save");
     let original = fs::read(&path).expect("should read");
 
-    // A directory at `write_atomic`'s temporary name fails the save. A plain
-    // `fs::write` to the path would not notice it, and would have replaced the file.
-    let name = format!(".settings.{}.tmp", std::process::id());
-    let blocker = fs::canonicalize(&dir).expect("should resolve").join(name);
-    fs::create_dir(&blocker).expect("should block");
+    // Replacing a directory with the temporary file must fail on every OS.
+    let saved = dir.join("previous-settings");
+    fs::rename(&path, &saved).expect("preserve the saved file");
+    fs::create_dir(&path).expect("block the replacement");
     app.config_mut().age = 99;
 
     assert!(app.save_to_file().is_err());
-
-    assert_eq!(fs::read(&path).expect("should read"), original);
+    assert_eq!(fs::read(&saved).expect("should read"), original);
     assert!(app.is_modified(), "a failed save must stay unsaved");
+    assert_eq!(fs::read_dir(&dir).expect("should list").count(), 2);
 }
 
 #[test]

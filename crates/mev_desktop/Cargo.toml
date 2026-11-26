@@ -1,0 +1,27 @@
+[package]
+name = "mev_desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+exclude.workspace = true
+description = "Toolkit-independent desktop paths, settings and log storage"
+
+[features]
+default = []
+toml = ["dep:egui_mev_core", "dep:serde", "dep:toml"]
+json = ["dep:egui_mev_core", "dep:serde", "dep:serde_json"]
+dialogs = []
+
+[dependencies]
+egui_mev_core = { path = "../egui_mev_core", optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+toml = { version = "1", optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+directories = "6"
+
+[lints]
+workspace = true
