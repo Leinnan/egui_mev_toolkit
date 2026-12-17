@@ -256,7 +256,7 @@ pub fn standard_style(base: &Style, mode: egui::Theme, p: &Palette, m: &Metrics)
     v.window_fill = p.window_bg;
     v.faint_bg_color = p.section_bg;
     v.extreme_bg_color = p.extreme_bg;
-    v.code_bg_color = p.section_bg;
+    v.code.bg_color = p.section_bg;
     v.warn_fg_color = p.caution;
     v.error_fg_color = p.critical;
     v.selection.bg_fill = p.selection_bg;
@@ -279,6 +279,7 @@ pub fn standard_style(base: &Style, mode: egui::Theme, p: &Palette, m: &Metrics)
         spread: 0,
         color: Color32::from_black_alpha(shadow_alpha),
     };
+    table_defaults(v);
 
     let control = CornerRadius::same(m.control_radius);
     let w = &mut v.widgets;
@@ -310,6 +311,14 @@ pub fn standard_style(base: &Style, mode: egui::Theme, p: &Palette, m: &Metrics)
     style
 }
 
+/// Tables and grids take the toolkit's plain defaults: no stripes, and no space
+/// added around table cells. An individual table can still opt into either.
+pub(crate) fn table_defaults(v: &mut egui::Visuals) {
+    v.grid.striped = false;
+    v.table.striped = false;
+    v.table.cell_margin = Margin::ZERO;
+}
+
 /// Text styles from the metrics' type ramp, in the families every font setup has.
 pub fn type_scale(style: &mut Style, m: &Metrics) {
     style.text_styles = [
@@ -324,9 +333,9 @@ pub fn type_scale(style: &mut Style, m: &Metrics) {
 
 #[cfg(test)]
 mod tests {
-    use egui::{Color32, Context};
+    use egui::{Color32, Context, Margin, Style};
 
-    use super::{Appearance, Theme, ThemeFamily};
+    use super::{Appearance, Theme, ThemeFamily, standard_style};
     use crate::{Metrics, Palette, presets, run_frame};
 
     #[test]
@@ -360,6 +369,19 @@ mod tests {
             assert_eq!(Palette::of(ui), presets::GRAPHITE_DARK);
             assert_eq!(ui.visuals().panel_fill, presets::GRAPHITE_DARK.panel_bg);
         });
+    }
+
+    #[test]
+    fn tables_do_not_gain_stripes_or_padding() {
+        let style = standard_style(
+            &Style::default(),
+            egui::Theme::Dark,
+            &presets::GRAPHITE_DARK,
+            &Metrics::GRAPHITE,
+        );
+        assert!(!style.visuals.grid.striped);
+        assert!(!style.visuals.table.striped);
+        assert_eq!(style.visuals.table.cell_margin, Margin::ZERO);
     }
 
     #[test]

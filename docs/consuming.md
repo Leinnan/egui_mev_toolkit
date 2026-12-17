@@ -78,7 +78,7 @@ The host doesn't enable `egui/default_fonts`. An app that may run where no syste
 
 `ChromeApp` doesn't forward `App::on_exit`, so a wrapped app cleans up in `Drop`.
 
-`egui_mev_app` picks no renderer. Its `eframe` feature doesn't compile on its own, because eframe 0.37 needs one, so the app enables `eframe/glow` or `eframe/wgpu_no_default_features` itself, or uses the `wgpu` feature for per-OS backend presets.
+`egui_mev_app` picks no renderer. Its `eframe` feature doesn't compile on its own, because eframe 0.38 needs one, so the app enables `eframe/glow` or `eframe/wgpu_no_default_features` itself, or uses the `wgpu` feature for per-OS backend presets.
 
 ## Icon fonts
 
@@ -107,6 +107,14 @@ This rewrites `Cargo.lock`. Restore it before committing, then pin the new rev.
 - **Data dialogs:** `Form` now accepts `danger`, `submit_when`, `blocked` and read-only `paths` fields. `FormState::toolbar_ui` and `message_ui`, and `TableView::filter_ui`, `summary_ui` and `body_ui` let a project compose its own dialog around the shared state. `TableLabels` customizes menu text and `payload_text` enables copying a payload. `RowAction` accepts optional `busy` and `title` metadata; `RowClick::Action` includes the full entry in `item` as well as its existing `action` id. Exhaustive patterns add `item` or `..`, and Rust struct literals for the extended specs add the new fields. Table drawing and whole-table updates now require `P: PartialEq` so row statuses follow payloads rather than display indices. `set_status` and `status` accept borrowed payloads such as `&Path` for a `PathBuf`. Row updates clear their status, removed rows discard it, and busy rows disable actions until their work finishes.
 
 - **`PickerIcon` and `PickerItem` have a lifetime**, so a thumbnail resolver can borrow app state for the frame. A signature naming them changes: `fn items() -> Vec<PickerItem>` becomes `Vec<PickerItem<'static>>`, or `<'_>` when it borrows. Code that only builds them doesn't change.
+
+## Coming from egui 0.37 code
+
+The egui packages now use egui 0.38. Move `egui`, `eframe`, `egui_kittest`, `egui-wgpu` and `egui-winit` together, along with any direct `egui_glow` dependency: a 0.37 crate and a 0.38 crate cannot share egui types. wgpu stays on 30 and winit on 0.30, so the renderer and windowing majors do not change.
+
+The toolkit keeps its own defaults under egui's new table styles. Grids and tables are unstriped, and tables add no space around cells; an explicit `Grid::striped(true)` still stripes that grid. Code that set `Visuals::striped` chooses `Visuals::grid.striped` or `Visuals::table.striped`, and `Visuals::code_bg_color` became `Visuals::code.bg_color`.
+
+egui 0.38 also changes some built-in geometry and timing. Single-line text fields centre and pixel-snap their text, hover highlights and scroll bars fade in, and collapsing headers use atoms. Tests built on `egui_kittest` should use `step` or `run_steps` when they deliberately inspect individual frames: `run` now waits for animations to finish and the last frame to need a single pass. The [egui 0.38 release notes](https://github.com/emilk/egui/releases/tag/0.38.0) cover the changes beyond the toolkit.
 
 ## Coming from egui 0.36 code
 

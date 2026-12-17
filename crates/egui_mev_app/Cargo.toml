@@ -43,7 +43,7 @@ eframe = { workspace = true, optional = true }
 raw-window-handle = { version = "0.6", optional = true }
 # Backends and their shader translators are the bulk of the renderer's size, so
 # each OS only gets the one it uses; see the target sections below. The major
-# version must be the one eframe 0.37 uses.
+# version must be the one eframe 0.38 uses.
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl"], optional = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -53,7 +53,7 @@ rfd = { version = "0.17", optional = true }
 wgpu = { version = "30", default-features = false, features = ["metal"], optional = true }
 
 [target.'cfg(windows)'.dependencies]
-egui-wgpu = { version = "0.37", default-features = false, optional = true }
+egui-wgpu = { version = "0.38", default-features = false, optional = true }
 wgpu = { version = "30", default-features = false, features = ["dx12"], optional = true }
 
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]

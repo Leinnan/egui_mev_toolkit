@@ -59,7 +59,7 @@ fn visuals(theme: Theme, p: &Palette, m: &Metrics) -> Visuals {
     v.faint_bg_color = p.card_bg;
     v.extreme_bg_color = p.extreme_bg;
     v.text_edit_bg_color = Some(p.extreme_bg);
-    v.code_bg_color = p.card_bg;
+    v.code.bg_color = p.card_bg;
     v.warn_fg_color = p.caution;
     v.error_fg_color = p.critical;
     v.selection.bg_fill = p.selection_bg;
@@ -69,7 +69,7 @@ fn visuals(theme: Theme, p: &Palette, m: &Metrics) -> Visuals {
     v.window_stroke = Stroke::new(1.0, p.border);
     v.window_corner_radius = CornerRadius::same(m.overlay_radius);
     v.menu_corner_radius = CornerRadius::same(m.overlay_radius);
-    v.striped = false;
+    crate::theme::table_defaults(&mut v);
 
     let shadow_alpha = if theme == Theme::Dark { 0x60 } else { 0x24 };
     v.window_shadow = Shadow {
@@ -329,5 +329,10 @@ mod tests {
         let light = ctx.style_of(Theme::Light);
         assert_eq!(dark.spacing.interact_size.y, Metrics::FLUENT.control_height);
         assert_ne!(dark.visuals.panel_fill, light.visuals.panel_fill);
+        for style in [dark, light] {
+            assert!(!style.visuals.grid.striped);
+            assert!(!style.visuals.table.striped);
+            assert_eq!(style.visuals.table.cell_margin, Margin::ZERO);
+        }
     }
 }

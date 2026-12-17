@@ -1,6 +1,6 @@
 # egui_mev_toolkit
 
-Shared foundations for Rust desktop apps, with adapters for egui 0.37, Iced 0.14, and Crux 0.20.
+Shared foundations for Rust desktop apps, with adapters for egui 0.38, Iced 0.14, and Crux 0.20.
 
 | Crate | What it holds |
 |---|---|

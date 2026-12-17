@@ -18,15 +18,15 @@ egui_mev_theme = { path = "../egui_mev_theme" }
 log = "0.4"
 pollster = "1"
 
-egui-winit = "0.37"
+egui-winit = "0.38"
 winit = "0.30"
 # Without default features, which would compile in every backend; see the target
-# sections below. The major version of wgpu must be the one egui-wgpu 0.37 uses.
-egui-wgpu = { version = "0.37", default-features = false, features = ["winit", "wayland", "x11"] }
+# sections below. The major version of wgpu must be the one egui-wgpu 0.38 uses.
+egui-wgpu = { version = "0.38", default-features = false, features = ["winit", "wayland", "x11"] }
 wgpu = { version = "30.0", default-features = false, features = ["std", "parking_lot", "wgsl"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-egui-wgpu = { version = "0.37", default-features = false, features = ["macos-window-resize-jitter-fix"] }
+egui-wgpu = { version = "0.38", default-features = false, features = ["macos-window-resize-jitter-fix"] }
 wgpu = { version = "30.0", default-features = false, features = ["metal"] }
 
 # OpenGL is the fallback on Windows 7 and 8, which have no DirectX 12.

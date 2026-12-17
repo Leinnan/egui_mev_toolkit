@@ -1,6 +1,6 @@
 # egui_mev_toolkit
 
-Crates shared by egui applications, on egui 0.37. Read `docs/crate-rules.md` before adding a crate or a dependency and `docs/consuming.md` for how projects use them.
+Crates shared by egui applications, on egui 0.38. Read `docs/crate-rules.md` before adding a crate or a dependency and `docs/consuming.md` for how projects use them.
 
 ## Commands
 

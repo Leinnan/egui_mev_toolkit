@@ -29,7 +29,7 @@ These have one source project today, and were included on purpose on 2026-11-04:
 
 ## Parked
 
-- **Waiting on egui 0.37 support upstream:** dock style (`egui_dock`), Phosphor constants (`egui-phosphor`), puffin helpers (`puffin_egui`). Phosphor already works through `IconFont::Custom`.
+- **Not adopted from upstream yet:** dock style (`egui_dock`) and Phosphor constants (`egui-phosphor`) now support egui 0.38; puffin helpers (`puffin_egui`) still target an earlier egui. Phosphor already works through `IconFont::Custom`.
 - **Out of scope for system themes:** vibrancy and native materials on macOS (no source has them), automatic accent-change detection (install `Theme::system()` again instead), Linux native looks (Linux gets Graphite), tray icons by OS theme.
 - **One consumer:** Lucide picker, `ViewTransform`, `TileCache`, panel-state repair, `RotatingLog`, `FailureRecord`.
 - **App-bound:** `chip_input`, `path_editor`, breadcrumb `show`, `JobScheduler`, `AssetManager`, multi-window docking, `TrayController`, pen input, pixel undo.
