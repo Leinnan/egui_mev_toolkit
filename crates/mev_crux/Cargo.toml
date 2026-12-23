@@ -8,9 +8,19 @@ publish.workspace = true
 exclude.workspace = true
 description = "Typed render and shell effect delivery for Crux"
 
+[features]
+default = []
+bridge = ["dep:bincode", "dep:serde", "dep:thiserror"]
+
 [dependencies]
 crux_core = { version = "=0.20.0", default-features = false }
 mev_tasks_core = { path = "../mev_tasks_core" }
+bincode = { version = "=1.3", optional = true }
+serde = { version = "1", optional = true }
+thiserror = { version = "2", optional = true }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
 
 [lints]
 workspace = true

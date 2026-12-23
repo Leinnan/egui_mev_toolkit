@@ -1,4 +1,5 @@
-//! Typed delivery of effects from a Crux app to its shell.
+//! Typed delivery of effects from a Crux app to its shell, plus an optional
+//! panic-safe FFI bridge (`bridge` feature) and deterministic schema hashing.
 
 use std::{
     collections::VecDeque,
@@ -7,6 +8,23 @@ use std::{
 
 use crux_core::render::RenderOperation;
 use mev_tasks_core::Invalidation;
+
+#[cfg(feature = "bridge")]
+pub mod bridge;
+
+/// Deterministic 64-bit FNV-1a hex fingerprint (16 lowercase hex chars).
+///
+/// Used by `mev_crux_codegen` and native shells to detect mismatched generated
+/// `SharedTypes` vs compiled Rust bridge binaries at startup.
+#[must_use]
+pub fn fnv1a_hex(data: &[u8]) -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in data {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{hash:016x}")
+}
 
 /// Effects waiting for the UI thread, plus a coalesced render notification.
 /// The owner supplies the wake callback and chooses when to read the view.
@@ -76,5 +94,11 @@ mod tests {
         assert_eq!(inbox.take_view(|| 2), Some(2));
         assert_eq!(inbox.take_view(|| 3), None);
         assert!(inbox.drain().is_empty());
+    }
+
+    #[test]
+    fn fnv1a_hex_is_stable() {
+        assert_eq!(fnv1a_hex(b""), "cbf29ce484222325");
+        assert_eq!(fnv1a_hex(b"hello"), "a430d84680aabd0b");
     }
 }

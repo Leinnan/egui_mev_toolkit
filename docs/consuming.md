@@ -26,6 +26,9 @@ Use the same Git URL and rev for the new packages as for any existing toolkit de
 | Iced appearance | `mev_iced` with `theme`. Pass a semantic palette and current light/dark mode to `theme::theme` (or `theme_with_accent`). Read tokens back in style closures with `theme::palette_of`. For native OS accent/contrast watching, enable `mev_theme_core/native` (`mundy`). |
 | Iced widget styles and composites | `mev_iced_widgets`. Uses backend-free `iced_widget` and `mev_iced/theme` without pulling in `wgpu` or `tiny-skia`. Icon slots accept caller-supplied elements. |
 | Typed Crux effects | `mev_crux`. Send render effects to `ShellInbox::render` and queue other effects with `push`. In the UI callback, `drain` returns effects in order and `take_view` reads a fresh view if one was requested. |
+| Panic-safe Crux FFI bridge | `mev_crux` with `bridge`. Wrap your `Core<A>` in `GuardedBridge<A>` (catches unwinding panics, recovers poisoned locks, exposes `take_reset()` and typed `process_event`). Pair with `fnv1a_hex` for startup schema handshake. |
+| Crux Swift/Kotlin codegen | `mev_crux_codegen`. Use `SwiftCodegen::new("SharedTypes", out_dir)` to run `facet_typegen`, install zero-copy `Data`+`withData` Swift `Serde` overrides, guard or escape Swift keywords, enable `-O` on `Serde`, and emit FNV-1a fingerprints. |
+| Apple client plumbing & widgets | Add `apple/MevAppleKit` as a SwiftPM dependency and link only the targets you use (`MevApplePlatform`, `MevAppleKeychain`, `MevAppleNetwork`, `MevApplePerf`, `MevAppleQR`, `MevAppleCrux`, `MevAppleSwiftUI`, `MevAppleFiles`, `MevAppleTerminal`). Apps embedding `SwiftTerm` also add `apple/MevAppleSwiftTerm`. |
 
 ## Installing the theme
 

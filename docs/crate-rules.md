@@ -31,6 +31,7 @@ These have one source project today, and were included on purpose on 2026-11-04:
 - `mev_tasks_core`: `RenderGate` (16 ms coalescing window).
 - `egui_mev_core`: `EditHistory` (byte budget + run merging), `diff::changed_lines`, `text` (`find_matches`, `ellipsize`), `time` (`civil_date`, date/relative formatters).
 - `mev_desktop`: `native` macOS Dock icon helper (`set_macos_app_icon`).
+- `mev_crux` (`bridge` feature), `mev_crux_codegen`, `apple/MevAppleKit`, and `apple/MevAppleSwiftTerm`: shared Apple client plumbing, zero-copy Swift `Serde` overrides, Crux FFI bridge/codegen, and SwiftUI widgets extracted from other projects.
 
 ## Parked
 

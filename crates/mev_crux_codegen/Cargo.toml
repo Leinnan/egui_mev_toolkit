@@ -1,0 +1,17 @@
+[package]
+name = "mev_crux_codegen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+exclude.workspace = true
+description = "Shared facet codegen post-processing, zero-copy Serde overrides, and schema fingerprinting for Crux Apple/Kotlin shells"
+
+[dependencies]
+anyhow = "1"
+crux_core = { version = "=0.20.0", default-features = false, features = ["facet_typegen"] }
+mev_crux = { path = "../mev_crux" }
+
+[lints]
+workspace = true

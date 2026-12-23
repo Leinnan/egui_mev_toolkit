@@ -23,7 +23,10 @@ Shared foundations for Rust desktop apps, with adapters for egui 0.38, Iced 0.14
 | `mev_theme_core` | Semantic sRGBA colors, contrast-enforcing accent adjustment, high-contrast mode, Graphite presets, spacing, appearance, and optional `mundy` OS preference watcher (`native`) |
 | `mev_iced` | Opt-in `iced_core`-only shortcut, palette, font bundle, and theme adapters for Iced |
 | `mev_iced_widgets` | Theme-driven Iced widget styles and reusable UI composites using backend-free `iced_widget` |
-| `mev_crux` | Typed shell effect delivery and coalesced renders for Crux |
+| `mev_crux` | Typed shell effect delivery, coalesced renders, FNV-1a schema hashing, and optional panic-safe `CoreBridge`/`GuardedBridge` (`bridge` feature) for Crux |
+| `mev_crux_codegen` | Shared Crux `facet_typegen` Swift/Kotlin post-processing, canonical zero-copy `Serde` overrides, and schema fingerprinting |
+| `apple/MevAppleKit` | Modular SwiftPM package (iOS 17+ / macOS 14+, zero ext deps): `MevApplePlatform`, `MevAppleKeychain`, `MevAppleNetwork`, `MevApplePerf`, `MevAppleQR`, `MevAppleCrux`, `MevAppleSwiftUI`, `MevAppleFiles`, `MevAppleTerminal` |
+| `apple/MevAppleSwiftTerm` | Separate optional SwiftPM package wrapping `SwiftTerm` with persistent session management and iOS/macOS host views |
 
 Read [docs/crate-rules.md](docs/crate-rules.md) before adding a crate or a dependency and [docs/consuming.md](docs/consuming.md) for how a project uses these crates.
 

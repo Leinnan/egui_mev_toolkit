@@ -74,6 +74,16 @@ forbid mev_iced_widgets "iced|iced_wgpu|iced_tiny_skia|iced_winit|wgpu|glow|wini
 list="$(tree mev_crux --target all)"
 control mev_crux crux_core "$list"
 forbid mev_crux "$renderer|egui|ecolor|emath|epaint|iced|iced_[a-z_]+" "$list"
+list="$(tree mev_crux --depth 1 --target all)"
+forbid "mev_crux (default direct deps)" "bincode|thiserror" "$list"
+list="$(tree mev_crux --depth 1 --features bridge --target all)"
+control "mev_crux/bridge (direct deps)" bincode "$list"
+control "mev_crux/bridge (direct deps)" thiserror "$list"
+list="$(tree mev_crux --features bridge --target all)"
+forbid "mev_crux/bridge" "$renderer|egui|ecolor|emath|epaint|iced|iced_[a-z_]+" "$list"
+list="$(tree mev_crux_codegen --target all)"
+control mev_crux_codegen crux_core "$list"
+forbid mev_crux_codegen "$renderer|egui|ecolor|emath|epaint|iced|iced_[a-z_]+" "$list"
 
 # The app shell links a renderer only when asked for one.
 forbid "egui_mev_app (default features)" "$renderer" "$(tree egui_mev_app --target all)"
@@ -107,7 +117,7 @@ forbid "egui_mev_commands (default features, macOS)" 'muda|arboard' \
     "$(tree egui_mev_commands --target aarch64-apple-darwin)"
 
 # No Bevy anywhere, except `bevy_reflect` in the inspector.
-for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_app egui_mev_host egui_mev_test egui_mev_icons_subset mev_commands_core mev_tasks_core mev_theme_core mev_desktop mev_iced mev_iced_widgets mev_crux; do
+for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_app egui_mev_host egui_mev_test egui_mev_icons_subset mev_commands_core mev_tasks_core mev_theme_core mev_desktop mev_iced mev_iced_widgets mev_crux mev_crux_codegen; do
     forbid "$package (all features)" "$any_bevy" "$(tree "$package" --all-features)"
 done
 inspect="$(tree egui_mev_inspect --all-features)"
