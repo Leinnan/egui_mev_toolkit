@@ -1,3 +1,4 @@
 /target
+/.build
 apple/MevAppleKit/.build
 apple/MevAppleSwiftTerm/.build

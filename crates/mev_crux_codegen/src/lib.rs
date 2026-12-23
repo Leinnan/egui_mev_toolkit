@@ -340,13 +340,39 @@ pub fn apply_keyword_policy(source: String, policy: KeywordPolicy) -> Result<Str
                         &format!("\n    case `{kw}`\n"),
                     )
                     .replace(&format!("\n    case {kw}("), &format!("\n    case `{kw}`("))
-                    .replace(&format!("return .{kw}"), &format!("return .`{kw}`"))
                     .replace(&format!("case .{kw}:"), &format!("case .`{kw}`:"))
                     .replace(&format!("case .{kw}("), &format!("case .`{kw}`("));
+                out = replace_dot_keyword_whole_word(&out, "return .", kw);
             }
             Ok(out)
         }
     }
+}
+
+fn replace_dot_keyword_whole_word(source: &str, prefix: &str, kw: &str) -> String {
+    let needle = format!("{prefix}{kw}");
+    let bytes = source.as_bytes();
+    let needle_bytes = needle.as_bytes();
+    let mut out = String::with_capacity(source.len());
+    let mut i = 0;
+    while let Some(rel) = source[i..].find(&needle) {
+        let start = i + rel;
+        let end = start + needle_bytes.len();
+        out.push_str(&source[i..start]);
+        let next_is_ident =
+            end < bytes.len() && (bytes[end].is_ascii_alphanumeric() || bytes[end] == b'_');
+        if next_is_ident {
+            out.push_str(&needle);
+        } else {
+            out.push_str(prefix);
+            out.push('`');
+            out.push_str(kw);
+            out.push('`');
+        }
+        i = end;
+    }
+    out.push_str(&source[i..]);
+    out
 }
 
 /// Compute a deterministic FNV-1a 64-bit hex hash across all Swift files in a
@@ -449,6 +475,25 @@ mod tests {
             apply_keyword_policy(sample.to_owned(), KeywordPolicy::EscapeBackticks).unwrap();
         assert!(escaped.contains("case `internal`"));
         assert!(escaped.contains("case other"));
+    }
+
+    #[test]
+    fn keyword_policy_escape_respects_word_boundaries() {
+        let sample = "\
+            return .documents\n\
+            return .downloads\n\
+            return .invalidSettings\n\
+            return .internal\n\
+            return .in\n\
+            return .do\n";
+        let escaped =
+            apply_keyword_policy(sample.to_owned(), KeywordPolicy::EscapeBackticks).unwrap();
+        assert!(escaped.contains("return .documents\n"));
+        assert!(escaped.contains("return .downloads\n"));
+        assert!(escaped.contains("return .invalidSettings\n"));
+        assert!(escaped.contains("return .`internal`\n"));
+        assert!(escaped.contains("return .`in`\n"));
+        assert!(escaped.contains("return .`do`\n"));
     }
 
     #[test]
