@@ -49,9 +49,28 @@ public struct MevPaletteItem: Identifiable, Equatable, Sendable {
     }
 }
 
+/// The default leading icon of a palette row: the item's SF Symbol.
+public struct MevPaletteSymbol: View {
+    public let name: String
+
+    public init(_ name: String) {
+        self.name = name
+    }
+
+    public var body: some View {
+        Image(systemName: name).foregroundStyle(.secondary)
+    }
+}
+
 /// Cross-platform quick switcher / command palette with keyboard navigation,
 /// optional mode back-chip, loading state, and empty states.
-public struct MevCommandPalette: View {
+///
+/// Pass `icon` to draw a row's leading icon yourself (an avatar, say); it is
+/// centred in a `MevSize.listIcon` column. Pass `highlighted` to own the
+/// keyboard highlight, an index into `items`: the palette then only reads it
+/// and writes it on arrow keys, and keeping it in range is up to the owner.
+/// Without it the palette keeps the highlight itself.
+public struct MevCommandPalette<Icon: View>: View {
     public let title: String
     public let prompt: String
     public let items: [MevPaletteItem]
@@ -61,8 +80,10 @@ public struct MevCommandPalette: View {
     @Binding public var query: String
     public let onSelect: (MevPaletteItem) -> Void
     public let onBackOrCancel: () -> Void
+    private let highlighted: Binding<Int>?
+    private let icon: (MevPaletteItem) -> Icon
 
-    @State private var highlightedIndex = 0
+    @State private var ownHighlight = 0
     @FocusState private var fieldFocused: Bool
 
     public init(
@@ -73,8 +94,10 @@ public struct MevCommandPalette: View {
         searching: Bool = false,
         emptyMessage: String? = nil,
         query: Binding<String>,
+        highlighted: Binding<Int>? = nil,
         onSelect: @escaping (MevPaletteItem) -> Void,
-        onBackOrCancel: @escaping () -> Void
+        onBackOrCancel: @escaping () -> Void,
+        @ViewBuilder icon: @escaping (MevPaletteItem) -> Icon
     ) {
         self.title = title
         self.prompt = prompt
@@ -85,7 +108,11 @@ public struct MevCommandPalette: View {
         self._query = query
         self.onSelect = onSelect
         self.onBackOrCancel = onBackOrCancel
+        self.highlighted = highlighted
+        self.icon = icon
     }
+
+    private var highlightedIndex: Int { highlighted?.wrappedValue ?? ownHighlight }
 
     public var body: some View {
         VStack(spacing: 0) {
@@ -122,7 +149,8 @@ public struct MevCommandPalette: View {
                     }
                 }
                 .onChange(of: items.count) { _, count in
-                    highlightedIndex = count == 0 ? 0 : min(highlightedIndex, count - 1)
+                    // An owner's highlight is theirs to keep in range.
+                    ownHighlight = count == 0 ? 0 : min(ownHighlight, count - 1)
                 }
             }
         }
@@ -181,9 +209,8 @@ public struct MevCommandPalette: View {
 
     private func row(_ item: MevPaletteItem) -> some View {
         HStack(spacing: MevSpacing.m) {
-            Image(systemName: item.symbol)
+            icon(item)
                 .mevIconColumn(MevSize.listIcon)
-                .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: MevSpacing.xxs) {
                 Text(item.title)
                     .font(item.monospaced ? .system(.callout, design: .monospaced) : .callout)
@@ -207,6 +234,40 @@ public struct MevCommandPalette: View {
 
     private func move(_ step: Int) {
         guard !items.isEmpty else { return }
-        highlightedIndex = (highlightedIndex + step + items.count) % items.count
+        let next = (highlightedIndex + step + items.count) % items.count
+        if let highlighted {
+            highlighted.wrappedValue = next
+        } else {
+            ownHighlight = next
+        }
+    }
+}
+
+public extension MevCommandPalette where Icon == MevPaletteSymbol {
+    /// A palette whose rows show their item's SF Symbol.
+    init(
+        title: String = "Command Palette",
+        prompt: String = "Search commands and items",
+        items: [MevPaletteItem],
+        modeTitle: String? = nil,
+        searching: Bool = false,
+        emptyMessage: String? = nil,
+        query: Binding<String>,
+        highlighted: Binding<Int>? = nil,
+        onSelect: @escaping (MevPaletteItem) -> Void,
+        onBackOrCancel: @escaping () -> Void
+    ) {
+        self.init(
+            title: title,
+            prompt: prompt,
+            items: items,
+            modeTitle: modeTitle,
+            searching: searching,
+            emptyMessage: emptyMessage,
+            query: query,
+            highlighted: highlighted,
+            onSelect: onSelect,
+            onBackOrCancel: onBackOrCancel
+        ) { MevPaletteSymbol($0.symbol) }
     }
 }
