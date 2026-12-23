@@ -421,7 +421,7 @@ extension [Request] {
             try deserializer.increase_container_depth()
             let length = try deserializer.deserialize_len()
             var requests: [Request] = []
-            requests.reserveCapacity(min(length, 4096))
+            requests.reserveCapacity(Swift.min(length, 4096))
             for _ in 0..<length {
                 requests.append(try Request.deserialize(deserializer: deserializer))
             }
