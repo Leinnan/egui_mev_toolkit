@@ -26,6 +26,11 @@ These have one source project today, and were included on purpose on 2026-11-04:
 
 - `mev_tasks_core`, `mev_commands_core`, `mev_desktop` and `mev_theme_core` extract shared behavior from the egui packages, Gitrs and DirFleet.
 - `mev_iced` and `mev_crux` are explicit adapters for the Gitrs and DirFleet pilots.
+- `mev_iced_widgets`: theme-driven Iced widget styles and composites using backend-free `iced_widget`.
+- `mev_theme_core`: `native` (`mundy`) OS preference watcher, `adjust_accent` WCAG solver, `with_high_contrast`, `group_palette`.
+- `mev_tasks_core`: `RenderGate` (16 ms coalescing window).
+- `egui_mev_core`: `EditHistory` (byte budget + run merging), `diff::changed_lines`, `text` (`find_matches`, `ellipsize`), `time` (`civil_date`, date/relative formatters).
+- `mev_desktop`: `native` macOS Dock icon helper (`set_macos_app_icon`).
 
 ## Parked
 

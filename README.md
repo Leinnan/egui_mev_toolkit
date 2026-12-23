@@ -4,7 +4,7 @@ Shared foundations for Rust desktop apps, with adapters for egui 0.38, Iced 0.14
 
 | Crate | What it holds |
 |---|---|
-| `egui_mev_core` | Pure logic with no egui: undo history, atomic files, weighted LRU, list selection, splines, byte formatting |
+| `egui_mev_core` | Pure logic with no egui: undo/edit history, atomic files, weighted LRU, list selection, splines, line diff, Unicode text search, civil dates, byte formatting |
 | `egui_mev_theme` | Windows and macOS system themes, palette, metrics, light/dark, fonts, icon glyphs |
 | `egui_mev_widgets` | Buttons drawn per OS look, cards, form rows, dialogs, toasts, text fitting, `SearchPicker` |
 | `egui_mev_data_core` | Forms and tables as serde specs with no egui: validation, conditions, sorting, filtering, row statuses |
@@ -17,11 +17,12 @@ Shared foundations for Rust desktop apps, with adapters for egui 0.38, Iced 0.14
 | `egui_mev_test` | `egui_kittest` helpers, used as a dev-dependency |
 | `egui_mev_icons_subset` | A tool that cuts a Lucide font subset from the icons an app uses |
 | `egui_mev_inspect` | Reflect-driven editor over `bevy_reflect`, without the `bevy` crate |
-| `mev_tasks_core` | Callback-driven workers, polling, mailboxes, FIFO events, and render invalidation |
-| `mev_desktop` | App paths, log buffers, and opt-in settings and picker requests |
-| `mev_commands_core` | Platform-aware shortcuts, availability, and command ranking |
-| `mev_theme_core` | Semantic sRGBA colors, Graphite presets, spacing, and appearance |
-| `mev_iced` | Opt-in shortcut, palette, and theme adapters for Iced |
+| `mev_tasks_core` | Callback-driven workers, polling, mailboxes, FIFO events, render invalidation, and frame-paced `RenderGate` |
+| `mev_desktop` | App paths, log buffers, opt-in settings and picker requests, and macOS Dock icon helper (`native`) |
+| `mev_commands_core` | Platform-aware shortcuts (with display formatting and physical-key fallback), availability, and command ranking |
+| `mev_theme_core` | Semantic sRGBA colors, contrast-enforcing accent adjustment, high-contrast mode, Graphite presets, spacing, appearance, and optional `mundy` OS preference watcher (`native`) |
+| `mev_iced` | Opt-in `iced_core`-only shortcut, palette, font bundle, and theme adapters for Iced |
+| `mev_iced_widgets` | Theme-driven Iced widget styles and reusable UI composites using backend-free `iced_widget` |
 | `mev_crux` | Typed shell effect delivery and coalesced renders for Crux |
 
 Read [docs/crate-rules.md](docs/crate-rules.md) before adding a crate or a dependency and [docs/consuming.md](docs/consuming.md) for how a project uses these crates.

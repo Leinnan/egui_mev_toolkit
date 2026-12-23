@@ -3,7 +3,10 @@
 
 pub mod atomic;
 pub mod cache;
+pub mod diff;
 pub mod format;
 pub mod history;
 pub mod selection;
 pub mod spline;
+pub mod text;
+pub mod time;

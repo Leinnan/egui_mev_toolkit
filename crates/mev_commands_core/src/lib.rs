@@ -95,13 +95,101 @@ impl<'a> Chord<&'a str> {
     }
 }
 
+/// Keys typically reached through Shift, so a press of one may arrive with
+/// Shift held even when the shortcut does not ask for it (e.g. `Mod++` is
+/// `Shift+=` on a US layout).
+#[must_use]
+pub fn typed_with_shift(key: &str) -> bool {
+    matches!(key, "+" | "|" | ":" | "?" | "!" | "{" | "}")
+}
+
 impl<K: AsRef<str>> Chord<K> {
     /// Match a logical key and the exact physical modifiers on this platform.
     #[must_use]
     pub fn matches(&self, key: &str, modifiers: PhysicalModifiers, platform: Platform) -> bool {
-        self.key.as_ref().eq_ignore_ascii_case(key)
-            && self.modifiers.physical(platform) == modifiers
+        self.matches_with_physical(key, None, modifiers, platform)
     }
+
+    /// Match a logical key (or an optional physical key name when Option/Shift
+    /// composed the logical character, such as Option+L -> `"¬"` or
+    /// Shift+`\` -> `"|"`) against this chord on `platform`.
+    #[must_use]
+    pub fn matches_with_physical(
+        &self,
+        key: &str,
+        physical_key: Option<&str>,
+        modifiers: PhysicalModifiers,
+        platform: Platform,
+    ) -> bool {
+        let expected = self.modifiers.physical(platform);
+        let mods_ok = modifiers == expected
+            || (typed_with_shift(key)
+                && modifiers.logo == expected.logo
+                && modifiers.control == expected.control
+                && modifiers.alt == expected.alt
+                && modifiers.shift);
+        if !mods_ok {
+            return false;
+        }
+        let target = self.key.as_ref();
+        target.eq_ignore_ascii_case(key)
+            || physical_key.is_some_and(|phys| target.eq_ignore_ascii_case(phys))
+    }
+
+    /// Format this chord as menus and shortcut chips show it on `platform`
+    /// (for example `"⇧⌘F"` on macOS or `"Ctrl+Shift+F"` elsewhere).
+    #[must_use]
+    pub fn display(&self, platform: Platform) -> String {
+        let mac = matches!(platform, Platform::Mac);
+        let key = match self.key.as_ref() {
+            "Left" | "ArrowLeft" => "←",
+            "Right" | "ArrowRight" => "→",
+            "Up" | "ArrowUp" => "↑",
+            "Down" | "ArrowDown" => "↓",
+            other => other,
+        };
+        let mut parts: Vec<&str> = Vec::new();
+        if mac {
+            if self.modifiers.control {
+                parts.push("⌃");
+            }
+            if self.modifiers.alt {
+                parts.push("⌥");
+            }
+            if self.modifiers.shift {
+                parts.push("⇧");
+            }
+            if self.modifiers.primary {
+                parts.push("⌘");
+            }
+            parts.push(key);
+            parts.concat()
+        } else {
+            if self.modifiers.primary || self.modifiers.control {
+                parts.push("Ctrl");
+            }
+            if self.modifiers.alt {
+                parts.push("Alt");
+            }
+            if self.modifiers.shift {
+                parts.push("Shift");
+            }
+            parts.push(key);
+            parts.join("+")
+        }
+    }
+}
+
+/// Move a selection index by `delta` with wrap-around, returning `0` when
+/// `len` is zero.
+#[must_use]
+pub fn move_selection(current: usize, delta: isize, len: usize) -> usize {
+    if len == 0 {
+        return 0;
+    }
+    let len_i = i64::try_from(len).unwrap_or(i64::MAX);
+    let next = (current as i64 + delta as i64).rem_euclid(len_i);
+    usize::try_from(next).unwrap_or(0)
 }
 
 /// A command binding with an explicit policy for text fields.
@@ -233,5 +321,43 @@ mod tests {
         };
         assert!(binding.matches("f5", PhysicalModifiers::default(), Platform::Other, false));
         assert!(!binding.matches("f5", PhysicalModifiers::default(), Platform::Other, true));
+    }
+
+    #[test]
+    fn display_formats_for_each_platform() {
+        let chord = Chord::parse("Mod+Shift+F").unwrap();
+        assert_eq!(chord.display(Platform::Mac), "⇧⌘F");
+        assert_eq!(chord.display(Platform::Other), "Ctrl+Shift+F");
+        let arrows = Chord::parse("Mod+Alt+ArrowLeft").unwrap();
+        assert_eq!(arrows.display(Platform::Mac), "⌥⌘←");
+        assert_eq!(arrows.display(Platform::Other), "Ctrl+Alt+←");
+    }
+
+    #[test]
+    fn physical_key_and_shifted_punctuation_match() {
+        let alt_l = Chord::parse("Mod+Alt+L").unwrap();
+        let mac_alt = PhysicalModifiers {
+            logo: true,
+            alt: true,
+            ..PhysicalModifiers::default()
+        };
+        assert!(!alt_l.matches("¬", mac_alt, Platform::Mac));
+        assert!(alt_l.matches_with_physical("¬", Some("l"), mac_alt, Platform::Mac));
+
+        let plus = Chord::parse("Mod++").unwrap();
+        let mac_shift = PhysicalModifiers {
+            logo: true,
+            shift: true,
+            ..PhysicalModifiers::default()
+        };
+        assert!(plus.matches("+", mac_shift, Platform::Mac));
+    }
+
+    #[test]
+    fn move_selection_wraps_and_handles_empty() {
+        assert_eq!(move_selection(0, -1, 3), 2);
+        assert_eq!(move_selection(2, 1, 3), 0);
+        assert_eq!(move_selection(1, 2, 3), 0);
+        assert_eq!(move_selection(5, 1, 0), 0);
     }
 }

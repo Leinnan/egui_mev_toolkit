@@ -22,8 +22,9 @@ Use the same Git URL and rev for the new packages as for any existing toolkit de
 | Background work and FIFO UI notifications | `mev_tasks_core`. Attach your dispatcher callback and drain events on the UI thread. Acknowledge an invalidation before reading the view. |
 | App paths and a bounded log buffer | `mev_desktop`. Enable `toml` or `json` for typed settings, or `dialogs` for picker requests and scripted responses. The shell chooses how to show a picker. |
 | Shared shortcuts and command availability | `mev_commands_core`. Supply the current platform when matching, and keep your app's saved shortcut format at its boundary. |
-| Iced keyboard and command palette | `mev_iced` with `commands`. Use `commands::matches`, `palette_rows`, and `choose` from your Iced update and view. |
-| Iced appearance | `mev_iced` with `theme`. Pass a semantic palette and current light/dark mode to `theme::theme`. For native consumers, use `mev_theme_core` directly. |
+| Iced keyboard and command palette | `mev_iced` with `commands`. Use `commands::matches` (or `matches_with_physical` for Option/Shift-composed keys), `palette_rows`, `choose`, and `move_selection`. |
+| Iced appearance | `mev_iced` with `theme`. Pass a semantic palette and current light/dark mode to `theme::theme` (or `theme_with_accent`). Read tokens back in style closures with `theme::palette_of`. For native OS accent/contrast watching, enable `mev_theme_core/native` (`mundy`). |
+| Iced widget styles and composites | `mev_iced_widgets`. Uses backend-free `iced_widget` and `mev_iced/theme` without pulling in `wgpu` or `tiny-skia`. Icon slots accept caller-supplied elements. |
 | Typed Crux effects | `mev_crux`. Send render effects to `ShellInbox::render` and queue other effects with `push`. In the UI callback, `drain` returns effects in order and `take_view` reads a fresh view if one was requested. |
 
 ## Installing the theme
@@ -101,6 +102,8 @@ This rewrites `Cargo.lock`. Restore it before committing, then pin the new rev.
 `clippy` and `nextest` are external subcommands, so cargo ignores a `--config` placed before them and silently builds the pinned rev. Put it after: `cargo clippy --config "$config"`, `cargo nextest run --config "$config"`.
 
 ## Breaking changes
+
+- **`mev_iced::theme::theme` maps `primary.strong` to `p.accent_hover`.** Previously it mapped `primary.strong` to `p.accent`. Primary button hover/pressed states now follow the palette's hover colour.
 
 - **`PaletteItem` has an `enabled` field.** A struct literal adds `enabled: true`; `PaletteItem::new` sets it. `palette_items` builds the items from a `Menu` table and an `Availability`, so the palette offers and greys out what the menus do.
 

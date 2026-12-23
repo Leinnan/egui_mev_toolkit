@@ -18,11 +18,8 @@ pub fn contrast(a: Color32, b: Color32) -> f32 {
 /// Black or white, whichever reads better on `background`.
 #[must_use]
 pub fn readable_on(background: Color32) -> Color32 {
-    if contrast(Color32::BLACK, background) >= contrast(Color32::WHITE, background) {
-        Color32::BLACK
-    } else {
-        Color32::WHITE
-    }
+    let [r, g, b, a] = mev_theme_core::Srgba(background.to_array()).readable_on().0;
+    Color32::from_rgba_unmultiplied(r, g, b, a)
 }
 
 #[cfg(test)]

@@ -68,6 +68,9 @@ for feature in commands theme; do
     control "mev_iced/$feature" iced_core "$list"
     forbid "mev_iced/$feature" "$renderer|egui|ecolor|emath|epaint|iced|iced_widget|iced_renderer|iced_winit|crux_core" "$list"
 done
+list="$(tree mev_iced_widgets --target all)"
+control mev_iced_widgets iced_widget "$list"
+forbid mev_iced_widgets "iced|iced_wgpu|iced_tiny_skia|iced_winit|wgpu|glow|winit|egui|ecolor|emath|epaint|eframe|crux_core" "$list"
 list="$(tree mev_crux --target all)"
 control mev_crux crux_core "$list"
 forbid mev_crux "$renderer|egui|ecolor|emath|epaint|iced|iced_[a-z_]+" "$list"
@@ -104,7 +107,7 @@ forbid "egui_mev_commands (default features, macOS)" 'muda|arboard' \
     "$(tree egui_mev_commands --target aarch64-apple-darwin)"
 
 # No Bevy anywhere, except `bevy_reflect` in the inspector.
-for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_app egui_mev_host egui_mev_test egui_mev_icons_subset mev_commands_core mev_tasks_core mev_theme_core mev_desktop mev_iced mev_crux; do
+for package in egui_mev_core egui_mev_data_core egui_mev_theme egui_mev_widgets egui_mev_data egui_mev_graphics egui_mev_commands egui_mev_tasks egui_mev_app egui_mev_host egui_mev_test egui_mev_icons_subset mev_commands_core mev_tasks_core mev_theme_core mev_desktop mev_iced mev_iced_widgets mev_crux; do
     forbid "$package (all features)" "$any_bevy" "$(tree "$package" --all-features)"
 done
 inspect="$(tree egui_mev_inspect --all-features)"

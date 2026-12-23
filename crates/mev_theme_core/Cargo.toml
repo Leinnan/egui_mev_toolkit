@@ -8,6 +8,13 @@ publish.workspace = true
 exclude.workspace = true
 description = "Framework-independent theme tokens and contrast calculations"
 
+[features]
+default = []
+# Watch OS accent colour and contrast preferences via `mundy`.
+native = ["dep:mundy"]
+
+[dependencies]
+mundy = { version = "0.2.3", default-features = false, features = ["async-io", "accent-color", "contrast"], optional = true }
 
 [lints]
 workspace = true
